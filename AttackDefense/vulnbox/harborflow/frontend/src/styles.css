@@ -1,0 +1,10 @@
+:root{font:16px/1.5 system-ui,sans-serif;color:#142d40;background:#eff4f6;accent-color:#086568}
+*{box-sizing:border-box}body{margin:0}header,main,footer,.auth-layout,.workspace-grid{max-width:1180px;margin:auto;padding:1.5rem}
+.topbar,.topnav,.workspace-header,.row-actions,.brand,.inline-form,.workspace-actions,.role-strip{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.topbar,.workspace-header,.data-row{justify-content:space-between}.brand,.brand-mark{font-weight:750}.section-label{color:#23656b}
+.auth-panels,.two-columns,.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem}
+.panel,.metric-card,.auth-copy{background:white;border:1px solid #c5d5da;border-radius:.65rem;padding:1.1rem;margin:.75rem 0}
+.field,.form-stack{display:grid;gap:.45rem}.form-stack{gap:.9rem}.data-row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;padding:.55rem 0;border-bottom:1px solid #d5e0e4}
+input,select,textarea,button{font:inherit;border:1px solid #98afb9;border-radius:.35rem;padding:.4rem .65rem;max-width:100%}
+button{cursor:pointer;background:#fff;color:#16434e}.button-primary,button[aria-current=page]{background:#07595e;color:white}
+a{color:#07595e}:focus-visible{outline:3px solid #147783;outline-offset:2px}.empty-state,.footer{color:#546976}

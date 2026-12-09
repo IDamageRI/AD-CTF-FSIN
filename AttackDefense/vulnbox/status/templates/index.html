@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ team_name }} — статус сервисов</title>
+<style>
+  :root{
+    --bg:#0b0f16; --panel:rgba(22,28,40,.72); --edge:rgba(120,140,180,.18);
+    --ink:#e8eef7; --muted:#8a97ad; --up:#2fd27a; --down:#ff5064; --warn:#ffb020;
+    --upglow:rgba(47,210,122,.35); --downglow:rgba(255,80,100,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(47,120,210,.12), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(130,70,220,.12), transparent 55%),
+      var(--bg);
+    color:var(--ink); font:16px/1.4 "Segoe UI",system-ui,Roboto,Arial,sans-serif;
+    min-height:100vh; display:flex; flex-direction:column;
+  }
+  header{
+    display:flex; align-items:center; gap:18px; padding:22px 30px;
+    border-bottom:1px solid var(--edge);
+  }
+  .crest{
+    width:52px;height:52px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(135deg,#2a6ff0,#7a3ff0);
+    display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;
+    box-shadow:0 6px 24px rgba(60,100,240,.35);
+  }
+  h1{margin:0;font-size:26px;letter-spacing:.5px}
+  h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+  .spacer{flex:1}
+  .summary{display:flex;align-items:center;gap:14px}
+  .pill{
+    padding:8px 16px;border-radius:999px;border:1px solid var(--edge);
+    background:var(--panel);font-weight:700;font-size:15px;
+  }
+  .pill.ok{color:var(--up);border-color:var(--upglow)}
+  .pill.bad{color:var(--down);border-color:var(--downglow)}
+  .clock{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;color:var(--muted)}
+  main{flex:1;padding:30px;display:grid;gap:22px;align-content:start;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .tile{
+    position:relative;border-radius:18px;padding:24px 24px 20px;
+    background:var(--panel);border:1px solid var(--edge);overflow:hidden;
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .tile .name{font-size:22px;font-weight:700;margin-bottom:2px}
+  .tile .port{color:var(--muted);font-size:13px;letter-spacing:1px}
+  .tile .state{margin-top:18px;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800}
+  .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto}
+  .tile.up{border-color:var(--upglow);box-shadow:0 0 0 1px var(--upglow),0 10px 40px -18px var(--upglow)}
+  .tile.up .dot{background:var(--up);box-shadow:0 0 0 0 var(--upglow);animation:pulse 2s infinite}
+  .tile.up .state{color:var(--up)}
+  .tile.down{border-color:var(--downglow);box-shadow:0 0 0 1px var(--downglow),0 10px 40px -18px var(--downglow)}
+  .tile.down .dot{background:var(--down);animation:pulseBad 1.1s infinite}
+  .tile.down .state{color:var(--down)}
+  .tile .meta{margin-top:10px;color:var(--muted);font-size:13px;min-height:18px}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 var(--upglow)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  @keyframes pulseBad{0%{box-shadow:0 0 0 0 var(--downglow)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  footer{padding:14px 30px;border-top:1px solid var(--edge);color:var(--muted);
+    display:flex;gap:20px;align-items:center;font-size:13px}
+  footer a{color:#7fb0ff;text-decoration:none}
+  .admin{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .admin input,.admin select,.admin button{
+    background:#121826;color:var(--ink);border:1px solid var(--edge);
+    border-radius:8px;padding:6px 10px;font-size:13px}
+  .admin button{cursor:pointer}
+  .admin button:hover{border-color:#7fb0ff}
+  .stale{opacity:.45}
+  #logs{white-space:pre-wrap;font-family:Consolas,monospace;font-size:12px;color:var(--muted);
+    max-height:160px;overflow:auto;margin:0 30px 20px;display:none;border:1px solid var(--edge);
+    border-radius:10px;padding:12px;background:#0d131f}
+</style>
+</head>
+<body>
+<header>
+  <div class="crest">{{ team_name[-1] if team_name else '?' }}</div>
+  <h1>{{ team_name }}<small>vulnbox service health</small></h1>
+  <div class="spacer"></div>
+  <div class="summary">
+    <span id="updown" class="pill">— / —</span>
+    <span class="clock" id="clock">--:--:--</span>
+  </div>
+</header>
+
+<main id="grid"><!-- tiles injected --></main>
+<pre id="logs"></pre>
+
+<footer>
+  <span>Автообновление каждые 2 c · <span id="ago">только что</span></span>
+  {% if scoreboard_url %}<a href="{{ scoreboard_url }}" target="_blank">Scoreboard ↗</a>{% endif %}
+  {% if admin_enabled %}
+  <div class="admin">
+    <input id="tok" type="password" placeholder="admin token" size="14">
+    <select id="svc"></select>
+    <button onclick="adminAct('restart')">Restart</button>
+    <button onclick="adminAct('logs')">Logs</button>
+  </div>
+  {% endif %}
+</footer>
+
+<script>
+const grid = document.getElementById('grid');
+const clock = document.getElementById('clock');
+const updown = document.getElementById('updown');
+const ago = document.getElementById('ago');
+const logsBox = document.getElementById('logs');
+const svcSel = document.getElementById('svc');
+let lastOk = Date.now();
+
+function tick(){
+  clock.textContent = new Date().toLocaleTimeString('ru-RU');
+  const secs = Math.round((Date.now()-lastOk)/1000);
+  ago.textContent = secs<2 ? 'только что' : secs+' c назад';
+  if(secs>8) grid.classList.add('stale'); else grid.classList.remove('stale');
+}
+setInterval(tick, 1000);
+
+function render(data){
+  lastOk = Date.now();
+  updown.textContent = data.up + ' / ' + data.total + ' сервисов';
+  updown.className = 'pill ' + (data.all_up ? 'ok' : 'bad');
+  if(svcSel && svcSel.options.length===0){
+    for(const s of data.services){ const o=document.createElement('option'); o.value=s.container; o.textContent=s.label; svcSel.appendChild(o); }
+  }
+  grid.innerHTML = '';
+  for(const s of data.services){
+    const t = document.createElement('div');
+    t.className = 'tile ' + (s.up ? 'up' : 'down');
+    const meta = s.up
+      ? (s.latency_ms!=null ? s.latency_ms+' ms' + (s.code?(' · HTTP '+s.code):'') : 'порт открыт')
+      : (s.error ? s.error.slice(0,60) : 'нет ответа');
+    t.innerHTML = `<div class="name">${s.label}</div>
+      <div class="port">:${s.port ?? ''}</div>
+      <div class="state"><span class="dot"></span>${s.up ? 'ЖИВ' : 'ЛЁГ'}</div>
+      <div class="meta">${meta}</div>`;
+    grid.appendChild(t);
+  }
+}
+
+async function poll(){
+  try{
+    const r = await fetch('/api/status', {cache:'no-store'});
+    render(await r.json());
+  }catch(e){ /* keep last view; staleness shown by clock */ }
+}
+poll(); setInterval(poll, 2000); tick();
+
+async function adminAct(kind){
+  const token = document.getElementById('tok').value;
+  const service = svcSel.value;
+  const r = await fetch('/api/admin/'+kind, {
+    method:'POST', headers:{'Content-Type':'application/json','X-Admin-Token':token},
+    body: JSON.stringify({service, token})
+  });
+  const data = await r.json();
+  logsBox.style.display='block';
+  logsBox.textContent = (kind==='logs' && data.logs) ? data.logs : JSON.stringify(data, null, 2);
+}
+</script>
+</body>
+</html>

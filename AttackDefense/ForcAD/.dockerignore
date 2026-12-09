@@ -1,0 +1,11 @@
+node_modules
+dist
+.vite
+npm-debug.log*
+
+!front/dist/
+!front/dist/**
+docker_volumes/
+config*.yml
+.env
+**/*.env

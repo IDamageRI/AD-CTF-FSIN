@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% set auth_title = "Register" if mode == "register" else "Login" %}
+
+{% block content %}
+<div class="row g-4 align-items-stretch justify-content-center">
+  <div class="col-12 col-lg-7 col-xl-6">
+    <div class="card bg-dark-subtle border-secondary shadow-lg h-100">
+      <div class="card-body p-4 p-lg-5">
+        <h1 class="display-6 fw-semibold mb-3">{{ auth_title }}</h1>
+
+        {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for(mode) }}" class="vstack gap-3">
+          <div>
+            <label for="username" class="form-label">Username</label>
+            <input id="username" type="text" name="username" maxlength="40" class="form-control form-control-lg" required>
+          </div>
+          <div>
+            <label for="password" class="form-label">Password</label>
+            <input id="password" type="password" name="password" minlength="8" class="form-control form-control-lg" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">send</button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

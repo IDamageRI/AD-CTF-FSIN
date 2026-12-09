@@ -1,0 +1,50 @@
+version: '2.4'
+
+x-celery-fast: &celery-fast
+  build:
+    context: .
+    dockerfile: ./docker_config/celery/Dockerfile.fast
+    args:
+      version: ${FORCAD_VERSION:-latest}
+
+x-service-fast: &service-fast
+  build:
+    context: .
+    dockerfile: ./docker_config/services/Dockerfile.fast
+    args:
+      version: ${FORCAD_VERSION:-latest}
+
+services:
+  celery:
+    <<: *celery-fast
+    # Per-VM: команды живут на отдельных ВМ и доступны по РЕАЛЬНЫМ IP в LAN.
+    # НЕ подменяем их на host-gateway — это был режим single-host (всё на одном ПК),
+    # где team1/team2 перенаправлялись на локальный хост. Для ВМ оставляем только
+    # host.docker.internal; к .101/.102 чекер ходит напрямую по сети.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  flower:
+    <<: *celery-fast
+
+  initializer:
+    build:
+      context: .
+      dockerfile: ./docker_config/initializer/Dockerfile.fast
+      args:
+        version: ${FORCAD_VERSION:-latest}
+
+  ticker:
+    <<: *service-fast
+
+  client-api:
+    <<: *service-fast
+
+  admin-api:
+    <<: *service-fast
+
+  events:
+    <<: *service-fast
+
+  http-receiver:
+    <<: *service-fast

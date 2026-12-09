@@ -1,0 +1,70 @@
+#!/bin/bash
+set -euo pipefail
+
+COMPOSE_FILE="/opt/vulnbox/docker-compose.yml"
+ALLOWED_SERVICES_REGEX='^(ssh|depola|powershist|rfs|harborflow-postgres|harborflow-redis|harborflow-app|harborflow-frontend|harborflow-nginx|status)$'
+
+if [[ ! -f "$COMPOSE_FILE" ]]; then
+  echo "Compose file not found: $COMPOSE_FILE"
+  exit 1
+fi
+
+if [[ $# -lt 1 ]]; then
+  echo "Usage: vulnctl {ps|up|down|restart|logs|build|pull} [service ...]"
+  exit 1
+fi
+
+ACTION="$1"
+shift || true
+
+for svc in "$@"; do
+  if [[ ! "$svc" =~ $ALLOWED_SERVICES_REGEX ]]; then
+    echo "Service not allowed: $svc"
+    exit 1
+  fi
+done
+
+compose() {
+  cd /opt/vulnbox
+  if docker compose version >/dev/null 2>&1; then
+    docker compose -f "$COMPOSE_FILE" "$@"
+  elif command -v docker-compose >/dev/null 2>&1; then
+    docker-compose -f "$COMPOSE_FILE" "$@"
+  else
+    echo "Docker compose client not found inside ssh container"
+    exit 1
+  fi
+}
+
+case "$ACTION" in
+  ps)
+    compose ps
+    ;;
+  up)
+    compose up -d "$@"
+    ;;
+  down)
+    if [[ $# -gt 0 ]]; then
+      echo "down does not accept services; use restart/up for selective actions"
+      exit 1
+    fi
+    compose down
+    ;;
+  restart)
+    compose restart "$@"
+    ;;
+  logs)
+    compose logs --tail=100 "$@"
+    ;;
+  build)
+    compose build "$@"
+    ;;
+  pull)
+    compose pull "$@"
+    ;;
+  *)
+    echo "Unsupported action: $ACTION"
+    echo "Allowed: ps, up, down, restart, logs, build, pull"
+    exit 1
+    ;;
+esac

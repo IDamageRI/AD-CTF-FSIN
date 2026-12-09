@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+
+  <div class="col-12 col-xl-4">
+    <div class="card bg-dark border-secondary shadow-sm h-100">
+      <div class="card-body p-4">
+        <h2 class="h4 mb-3">Create a managed process</h2>
+        <form id="create-process-form" class="vstack gap-3">
+          <div>
+            <label for="label" class="form-label">Process label</label>
+            <input id="label" type="text" name="label" maxlength="80" placeholder="name" class="form-control" required>
+          </div>
+          <div>
+            <label for="timeout_seconds" class="form-label">Idle timeout (seconds)</label>
+            <input id="timeout_seconds" type="number" name="timeout_seconds" min="5" max="86400" step="1" value="{{ default_process_timeout_seconds }}" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Launch Session Worker</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="h3 mb-0">Managed session workers</h2>
+      </div>
+    </div>
+
+    {% if processes %}
+    <div class="row g-4">
+      {% for process in processes %}
+      <div class="col-12 col-xxl-6">
+        <article class="card bg-dark border-secondary shadow-sm h-100" data-process-id="{{ process.remote_id }}">
+          <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start mb-3">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="badge text-bg-{% if process.state == 'running' %}success{% elif process.state in ['failed', 'timed_out'] %}danger{% else %}secondary{% endif %}">{{ process.state }}</span>
+                  <span class="text-secondary small">Managed session</span>
+                </div>
+                <h3 class="h4 mb-1">{{ process.label }}</h3>
+                <div class="small text-secondary">{{ process.remote_id }} · created {{ process.created_at | format_ts }} · idle timeout {{ process.timeout_seconds }}s</div>
+              </div>
+              <button type="button" class="btn btn-outline-danger btn-sm delete-process-button" data-process-id="{{ process.remote_id }}">Delete Worker</button>
+            </div>
+
+            <p class="text-secondary mb-4">{{ process.detail }}</p>
+
+            <form class="script-form row g-3 mb-4" data-process-id="{{ process.remote_id }}" {% if process.state != "running" %}data-disabled="true"{% endif %}>
+              <div class="col-12">
+                <label class="form-label">VM script</label>
+                <textarea name="script" rows="7" maxlength="{{ max_payload_chars }}" class="form-control font-monospace" {% if process.state != "running" %}disabled{% endif %}>list
+</textarea>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary" {% if process.state != "running" %}disabled{% endif %}>Run Script</button>
+              </div>
+            </form>
+            <pre class="terminal-output script-output mb-4">{% if process.last_script_output %}{{ process.last_script_output }}{% elif process.state == "running" %}Awaiting script execution…{% else %}{{ process.detail }}{% endif %}</pre>
+
+            {% if process.notes %}
+            <div class="vstack gap-3">
+              {% for note in process.notes %}
+              <section class="card bg-black border-secondary-subtle">
+                <div class="card-body">
+                  <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start mb-2">
+                    <div>
+                      <h4 class="h6 mb-1">{{ note.title }}</h4>
+                      <div class="small text-secondary">{{ note.note_id }} · stored {{ note.created_at | format_ts }} · {{ note.content_length }} bytes · base64</div>
+                    </div>
+                  </div>
+                  <pre class="terminal-output note-content-b64 mb-3">{{ note.content_b64 }}</pre>
+                </div>
+              </section>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card bg-dark border-secondary shadow-sm">
+      <div class="card-body p-5 text-center text-secondary">
+        <h3 class="h4 text-light">No managed processes yet</h3>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+{% endblock %}

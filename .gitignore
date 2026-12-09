@@ -1,0 +1,18 @@
+# Матчи содержат пароли команд, токены жюри и сохранённые флаги.
+matches/
+.env
+.env.*
+!.env.example
+*.env
+*.private.json
+docker_volumes/
+/AttackDefense/ForcAD/config.yml
+/AttackDefense/ForcAD/config_backup_*.yml
+
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.zip
+*.rar
+*.qcow2

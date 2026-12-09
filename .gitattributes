@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+**/Dockerfile text eol=lf
+**/vulnctl text eol=lf
+AttackDefense/vulnbox/depola/depola binary
+AttackDefense/vulnbox/rfs/rfs binary
+*.png binary
