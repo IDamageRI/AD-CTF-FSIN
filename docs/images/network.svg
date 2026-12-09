@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1260" viewBox="0 0 1440 1260" role="img" aria-labelledby="title description" xml:lang="ru">
+  <title id="title">Attack–Defense. Карта сети аудитории</title>
+  <desc id="description">Учебная LAN 150.150.1.0/24. Жюри на .100, отдельная Linux-ВМ на каждую команду на .101–.105. Все четыре сервиса каждой команды живут в её ВМ.</desc>
+  <defs>
+    <linearGradient id="background" x2="0.85" y2="1"><stop stop-color="#0c1d32"/><stop offset="1" stop-color="#06101c"/></linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#8ba9c2" opacity=".055"/></pattern>
+    <marker id="cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="m1 1 7 4-7 4" fill="none" stroke="#5edcef" stroke-width="1.7"/></marker>
+    <marker id="violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="m1 1 7 4-7 4" fill="none" stroke="#ae98ff" stroke-width="1.7"/></marker>
+    <style>
+      text{font-family:"Segoe UI",Arial,sans-serif;fill:#edf6ff}.mono{font-family:Consolas,"DejaVu Sans Mono",monospace}
+      .k{font-size:13px;font-weight:650;letter-spacing:1.55px;fill:#89a7bf}.h{font-size:25px;font-weight:650;letter-spacing:-.4px}
+      .b{font-size:17px;fill:#c4d5e5}.small{font-size:15px;fill:#a5bdd0}.addr{font:600 19px Consolas,monospace;fill:#e2f5ff}
+      .cyan{fill:#76e5f3}.purple{fill:#cbbaff}.amber{fill:#f4c888}.border{fill:#101f30;stroke:#354e66}
+      .line{stroke:#31465a;stroke-width:1}.net{stroke:#5edcef;stroke-width:2.4;fill:none;marker-end:url(#cyan)}
+      .opt{stroke:#ae98ff;stroke-width:2;fill:none;stroke-dasharray:6 6;marker-end:url(#violet)}
+    </style>
+  </defs>
+  <rect width="1440" height="1260" rx="19" fill="url(#background)"/><rect width="1440" height="1260" rx="19" fill="url(#grid)"/>
+  <g transform="translate(46 36)">
+    <path d="M0 11 12 3 24 11 12 19Z M5 16l7 4 7-4" stroke="#71e4ef" fill="none" stroke-width="2"/>
+    <text x="39" y="16" class="k cyan">ПОЛИГОН  /  ATTACK–DEFENSE</text>
+    <text x="1348" y="16" class="k" text-anchor="end">04 ДЕКАБРЯ 2026</text>
+    <text x="-2" y="82" font-size="52" font-weight="650" letter-spacing="-2">Карта сети аудитории</text>
+    <text y="117" class="b">Узлы соревнования, направления запросов и опубликованные TCP-порты</text>
+  </g>
+  <rect x="44" y="181" width="1352" height="451" rx="14" fill="#091624" stroke="#3b6874" stroke-width="1.5"/>
+  <rect x="45" y="182" width="1350" height="52" rx="13" fill="#0f2834"/><path d="M45 233h1350" stroke="#32545f"/>
+  <text x="68" y="214" class="k cyan">LAN АУДИТОРИИ</text><text x="247" y="216" class="addr">150.150.1.0/24</text>
+  <text x="1371" y="215" class="small" text-anchor="end">Схема развёртывания по конфигурации проекта</text>
+  <!-- Local access and optional routed clients -->
+  <rect x="69" y="266" width="271" height="111" rx="10" class="border"/>
+  <text x="88" y="295" class="k cyan">УЧАСТНИКИ</text>
+  <text x="88" y="329" class="h">Ноутбуки</text>
+  <text x="88" y="354" class="small">Свободные адреса в /24</text>
+  <rect x="69" y="417" width="271" height="115" rx="10" fill="#1b2036" stroke="#5c527d"/>
+  <text x="88" y="447" class="k purple">ЭКРАН АУДИТОРИИ</text>
+  <text x="88" y="478" class="h">Карта зрителя</text>
+  <text x="88" y="503" class="addr">HTTP · :31337</text>
+  <text x="88" y="521" font-size="13" fill="#bdadcf">тот же адрес жюри</text>
+  <!-- Organizer -->
+  <rect x="482" y="258" width="400" height="275" rx="12" class="border"/>
+  <text x="504" y="290" class="k cyan">ПК ОРГАНИЗАТОРА</text>
+  <text x="504" y="328" class="mono" font-size="33" font-weight="650">150.150.1.100</text>
+  <path d="M504 345h355" class="line"/>
+  <text x="504" y="376" class="b">Табло и приём флагов</text><text x="859" y="376" class="addr" text-anchor="end">:8088</text>
+  <text x="504" y="407" class="b">Веб-арена для зрителей</text><text x="859" y="407" class="addr" text-anchor="end">:31337</text>
+  <text x="504" y="438" class="b">Хранилище жюри</text><text x="859" y="438" class="addr" text-anchor="end">PostgreSQL</text>
+  <path d="M504 455h355" class="line"/>
+  <text x="504" y="483" class="small">ForcAD → чекеры и база матча</text>
+  <text x="504" y="508" class="small">Арена ← статусы и принятые флаги</text>
+  <!-- Team hosts -->
+  <rect x="1023" y="258" width="347" height="275" rx="12" class="border"/>
+  <text x="1045" y="290" class="k cyan">КОМАНДНЫЕ ВМ / VULNBOX</text>
+  <text x="1045" y="325" class="h">Одна ВМ на команду</text>
+  <path d="M1045 345h304" class="line"/>
+  <text x="1045" y="376" class="b">team1</text><text x="1348" y="376" class="addr" text-anchor="end">150.150.1.101</text>
+  <text x="1045" y="407" class="b">team2</text><text x="1348" y="407" class="addr" text-anchor="end">150.150.1.102</text>
+  <text x="1045" y="445" class="small">Дополнительные команды 3–5</text>
+  <text x="1045" y="475" class="addr">150.150.1.103 … .105</text>
+  <text x="1045" y="508" class="small">Внутри ВМ — четыре сервиса</text>
+  <!-- Routed connections -->
+  <path d="M340 329H478" class="net"/><text x="409" y="309" text-anchor="middle" class="small">HTTP</text>
+  <path d="M340 475h75q10 0 10-10v-48q0-10 10-10h43" class="opt"/>
+  <path d="M882 378h137" class="net"/><text x="952" y="355" text-anchor="middle" class="small">Проверки</text>
+  <path d="M195 377v17q0 7 10 7h172q12 0 12 12v151q0 13 13 13h782q12 0 12-12v-27" class="net"/>
+  <rect x="560" y="562" width="474" height="28" rx="4" fill="#091624"/><text x="797" y="583" text-anchor="middle" class="small cyan">Прямое обращение к сервисам команды по LAN</text>
+  <text x="69" y="611" class="small">Бирюзовые стрелки показывают игровые запросы. Сиреневая — подключение зрителя к веб-арене жюри.</text>
+  <!-- Source port bindings -->
+  <rect x="44" y="655" width="858" height="402" rx="12" class="border"/>
+  <text x="68" y="687" class="k">ПУБЛИКУЕМЫЕ ПОРТЫ · TCP</text>
+  <text x="68" y="726" class="h">Что работает на каждой ВМ</text>
+  <text x="68" y="759" class="small">Назначение</text><text x="341" y="759" class="small">Порт ВМ</text><text x="573" y="759" class="small">Клиент</text>
+  <path d="M68 770h808" class="line"/>
+  <g class="b">
+    <text x="68" y="798">depola</text><text x="341" y="798" class="mono">56812</text><text x="573" y="798" class="small">Браузер и чекер</text>
+    <text x="68" y="828">powershist</text><text x="341" y="828" class="mono">31338</text><text x="573" y="828" class="small">HTTP API и чекер</text>
+    <text x="68" y="858">Harborflow API</text><text x="341" y="858" class="mono">8080</text><text x="573" y="858" class="small">HTTP API и чекер</text>
+    <text x="68" y="888">Harborflow Web</text><text x="341" y="888" class="mono">8082</text><text x="573" y="888" class="small">Браузер</text>
+    <text x="68" y="918">RFS</text><text x="341" y="918" class="mono">31337</text><text x="573" y="918" class="small">Нативный TCP-клиент и чекер</text>
+    <text x="68" y="948">Страница состояния</text><text x="341" y="948" class="mono">8090</text><text x="573" y="948" class="small">Браузер команды</text>
+    <text x="68" y="978">SSH команды</text><text x="341" y="978" class="mono">2222</text><text x="573" y="978" class="small">SSH-клиент команды</text>
+  </g>
+  <path d="M68 997h808" class="line"/>
+  <text x="68" y="1027" class="small">У каждой ВМ собственный адрес. Номера портов у всех команд совпадают.</text>
+  <rect x="923" y="655" width="473" height="402" rx="12" class="border"/>
+  <text x="946" y="687" class="k">ГРАНИЦЫ СЕТИ</text>
+  <text x="946" y="726" class="h">Как разделены узлы</text>
+  <text x="946" y="766" class="b cyan">Сеть аудитории</text>
+  <text x="946" y="795" class="addr">150.150.1.0/24</text>
+  <text x="946" y="820" class="small">Адаптеры ВМ подключены мостом</text>
+  <text x="946" y="842" class="small">или внешним виртуальным коммутатором.</text>
+  <path d="M946 859h426" class="line"/>
+  <text x="946" y="886" class="b cyan">Сети контейнеров</text>
+  <text x="946" y="911" class="small">Compose создаёт внутренние сети. Подсети</text>
+  <text x="946" y="933" class="small">для них в игровых YAML явно не заданы.</text>
+  <path d="M946 950h426" class="line"/>
+  <text x="946" y="977" class="b cyan">Состав матча</text>
+  <text x="946" y="1002" class="small">2–5 команд по 3–5 человек.</text>
+  <text x="946" y="1024" class="small">Одна ВМ перезагружает сервисы одной команды.</text>
+  <rect x="44" y="1075" width="1352" height="102" rx="12" class="border"/>
+  <text x="68" y="1105" class="k cyan">ВНУТРИ УЗЛА ЖЮРИ</text>
+  <text x="68" y="1143" class="addr">Ticker → Celery</text><text x="261" y="1142" class="small">Чекеры записывают и читают данные команд</text>
+  <path d="M673 1102v51" class="line"/>
+  <text x="695" y="1143" class="addr">БД → Арена</text><text x="901" y="1142" class="small">Статусы, принятые сдачи и история First Blood</text>
+  <text x="45" y="1210" class="small">Основа схемы — генератор матча, Docker Compose жюри и шаблон командной ВМ из AttackDefense.</text>
+  <text x="45" y="1235" class="small">Это схема адресации комплекта. Доступность физических узлов проверяется в аудитории.</text>
+</svg>
